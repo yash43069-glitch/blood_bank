@@ -1,18 +1,26 @@
+
 import os
-import mysql.connector
 from dotenv import load_dotenv
+from sqlalchemy import create_engine, text
 
 load_dotenv(override=True)
 
+DATABASE_URL = os.getenv("DATABASE_URL")
+
+if not DATABASE_URL:
+    raise ValueError("DATABASE_URL missing from .env")
+
+engine = create_engine(
+    DATABASE_URL,
+    pool_pre_ping=True
+)
+
 def get_connection():
-    password = os.getenv("DB_PASSWORD")
-    if password is None:
-        raise RuntimeError("DB_PASSWORD is missing. Create a .env file from .env.example.")
-    return mysql.connector.connect(
-        host=os.getenv("DB_HOST", "localhost"),
-        port=int(os.getenv("DB_PORT", "3306")),
-        user=os.getenv("DB_USER", "root"),
-        password=password,
-        database=os.getenv("DB_NAME", "BloodBankDB"),
-        connection_timeout=8,
-    )
+    """Return an active PostgreSQL connection."""
+    return engine.connect()
+
+def test_connection():
+    """Verify Supabase PostgreSQL connectivity."""
+    with get_connection() as connection:
+        result = connection.execute(text("SELECT version()"))
+        return result.fetchone()[0]

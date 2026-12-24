@@ -1,5 +1,6 @@
-streamlit>=1.36
-mysql-connector-python>=8.3
-python-dotenv>=1.0
-pandas>=2.0
-plotly>=5.20
+streamlit
+pandas
+plotly
+sqlalchemy
+psycopg2-binary
+python-dotenv
